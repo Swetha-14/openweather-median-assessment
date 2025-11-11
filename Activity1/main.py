@@ -4,12 +4,14 @@ import sys
 import os
 
 #OpenWeather API Configuration
+
 load_dotenv()
 API_KEY = os.getenv("API_KEY")
 BASE_URL =  os.getenv("BASE_URL")
 
 favorite_cities = []
 
+# Fetch weather data from openweather api
 def get_city_weather(city_name):
     try:
         params = {
@@ -31,7 +33,7 @@ def get_city_weather(city_name):
         print(f"Network error occurred - {e}")
         return None
     
-    
+# Display weather in a clean format
 def display_weather(data):
     if data:
         try:
@@ -57,10 +59,11 @@ def display_weather(data):
             print(f"Missing fields in API response - {e}") 
             return
         
-        
+
+# Search for weather by city
 def search_weather():
     
-    city_name = input("Enter city name:").strip()
+    city_name = input("Enter city name: ").strip()
     
     if not city_name:
         print("City cannot be empty")
@@ -68,21 +71,24 @@ def search_weather():
         
     data = get_city_weather(city_name)
     if data:
-        data['name'] = data['name'].title()
         display_weather(data)
         
+#  List favorite cities
 def list_favorites():
     if not favorite_cities:
         print("You have no favorite cities")
         return
         
     print(f"Your favorite cities {len(favorite_cities)}/3:")
-    for city in favorite_cities:
+    for idx, city in enumerate(favorite_cities):
+        print(f"\n{idx + 1}. {city}")
         weather_data = get_city_weather(city)
         if weather_data:
             display_weather(weather_data)
+        else:
+            print(f"Unable to fetch weather data for {city}")
         
-
+# Add city to favorites
 def add_to_favorites():
     if len(favorite_cities) >= 3:
         print("You already have 3 cities, Remove before adding a new one")
@@ -101,10 +107,11 @@ def add_to_favorites():
     city_data = get_city_weather(city_name)
     
     if city_data:
-        favorite_cities.append(city_name.capitalize())
+        favorite_cities.append(city_data['name'])
         print(f"{city_name} has been added to favorites")
         print(f"You now have {len(favorite_cities)}/3 favorite cities")
         
+# Remove city from favorites
 def remove_from_favorites():
     
     if not favorite_cities:
